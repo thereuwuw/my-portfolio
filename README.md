@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Personal portfolio
 
-## Getting Started
+A portfolio for a developer and UI/UX designer, with a Modern Celestial visual identity. Built with Next.js (App Router), TypeScript, Tailwind CSS, Motion, and Lucide icons.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Other scripts: `npm run build`, `npm run start`, `npm run lint`, and `npx tsc --noEmit` for type checking.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Make it yours
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Unknown details are never guessed. Missing project details are left out, and missing contact links show as "Not added yet".
 
-## Learn More
+| What | Where |
+| --- | --- |
+| Name, email, LinkedIn, GitHub, portrait | `src/data/site.ts` |
+| Work and organization history | `src/data/experience.ts` (set `isPlaceholder: false`) |
+| Education | `src/data/education.ts` (set `isPlaceholder: false`) |
+| Projects and case studies | `src/data/projects.ts` |
+| Skills | `src/data/skills.ts` |
+| Interests | `src/data/interests.ts` |
+| Resume | Add `public/resume.pdf`; the download buttons appear on the next build |
 
-To learn more about Next.js, take a look at the following resources:
+### Case studies
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Each project has a `sections` object. Add any of these keys and the chapter appears in the right order: `overview`, `challenge`, `goals`, `research`, `ideation`, `design`, `development`, `solution`, `decisions`, `testing`, `outcomes`, `reflection`. Leave out what doesn't apply.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```ts
+sections: {
+  challenge: {
+    paragraphs: ["What made this hard…"],
+    points: ["An optional list item"],
+    images: [{ src: "/images/projects/viom/flow.png", alt: "…", width: 1600, height: 900 }],
+  },
+},
+links: { demo: "https://…", source: "https://…", prototype: "https://…" },
+```
 
-## Deploy on Vercel
+`status` separates completed products, prototypes, concepts, and research projects. When you replace a cover with real product imagery, set `coverIsIllustration: false` to remove the "illustrative artwork" caption.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Contact form
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+`src/app/api/contact/route.ts` sends mail through [Resend](https://resend.com). Copy `.env.example` to `.env.local` and set `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, and `CONTACT_FROM_EMAIL`. Until all three are set, the form tells visitors their message was not sent.
+
+The route validates input and has a honeypot field, but no rate limit. Add one (for example a Vercel Firewall rule on `/api/contact`) before sharing the site widely.
+
+## Deploy to Vercel
+
+1. Push the repository to GitHub and import it in Vercel.
+2. Add the variables from `.env.example`. Set `NEXT_PUBLIC_SITE_URL` if you use a custom domain.
+3. Deploy, then send yourself a test message and check a shared link preview.
+
+## Structure
+
+```
+src/app          Routes, metadata, sitemap, robots, social image, contact API
+src/components   layout, home, projects, about, contact, mascot, ui
+src/data         All site content
+src/lib          Metadata, validation, resume check, helpers
+src/types        Data models
+src/proxy.ts     Returns a real 404 for unknown project addresses
+public/mascot    Five mascot poses (original SVGs)
+public/images    Project covers and interest artwork (original SVGs)
+```
+
+Design tokens for both themes are in `src/app/globals.css`.

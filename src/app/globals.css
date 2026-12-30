@@ -1,26 +1,204 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ---- Semantic tokens ---- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #faf8f4;
+  --foreground: #171c4b;
+  --card: #ffffff;
+  --tint: #efeefb;
+  --muted: #62647a;
+  --primary: #353b9b;
+  --primary-hover: #171c4b;
+  --on-primary: #ffffff;
+  --secondary: #7772d8;
+  --accent: #d4af7c;
+  --border: #e7e6f1;
+  --border-strong: #85879f; /* 3:1+ for form controls */
+  --focus: #353b9b;
+  --success: #1e6b4a;
+  --error: #b3261e;
+  --night: #171c4b; /* closing call to action */
+  --night-deep: #11153c; /* footer */
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #0f1233;
+  --foreground: #f3f2fb;
+  --card: #1a1f4a;
+  --tint: #171b42;
+  --muted: #b4b8d8;
+  --primary: #9baff5;
+  --primary-hover: #d6e5fa;
+  --on-primary: #171c4b;
+  --secondary: #9b97ea;
+  --accent: #d4af7c;
+  --border: #2b3066;
+  --border-strong: #7a80ba;
+  --focus: #9baff5;
+  --success: #8fd9b4;
+  --error: #ffb4ab;
+  --night: #1c2159;
+  --night-deep: #0a0d28;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-tint: var(--tint);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-focus: var(--focus);
+  --color-success: var(--success);
+  --color-error: var(--error);
+  --color-night: var(--night);
+  --color-night-deep: var(--night-deep);
+
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  /* Fixed brand colours, for surfaces that look the same in both themes. */
+  --color-navy: #171c4b;
+  --color-lavender: #7772d8;
+  --color-periwinkle: #9baff5;
+  --color-softblue: #d6e5fa;
+  --color-gold: #d4af7c;
+
+  --text-display: clamp(2.125rem, 1.1rem + 4.4vw, 4rem);
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: clamp(2.125rem, 1.5rem + 2.6vw, 3rem);
+  --text-h1--line-height: 1.12;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h2: clamp(1.75rem, 1.45rem + 1.3vw, 2.25rem);
+  --text-h2--line-height: 1.2;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --text-h3--line-height: 1.3;
+  --text-h3--letter-spacing: -0.01em;
+
+  --spacing-section: clamp(4.5rem, 3rem + 6vw, 7.5rem);
+  --radius-card: 1.25rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  /* Sections that are navy in both themes need a light focus ring. */
+  .on-night {
+    --focus: #d6e5fa;
+  }
+
+  ::selection {
+    background: #9baff5;
+    color: #171c4b;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* The 12 / 8 / 4 column grid. */
+@utility layout-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 1rem;
+  @media (width >= 48rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+/* A sparkle that glints a couple of times and then rests. */
+@utility animate-glint {
+  animation: glint 2.2s ease-in-out 2;
+}
+
+@keyframes glint {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.6) rotate(30deg);
+  }
+}
+
+.mobile-menu {
+  transition:
+    opacity 200ms ease,
+    transform 250ms ease,
+    overlay 250ms allow-discrete,
+    display 250ms allow-discrete;
+  opacity: 0;
+  transform: translateY(-0.75rem);
+
+  &[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @starting-style {
+    &[open] {
+      opacity: 0;
+      transform: translateY(-0.75rem);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
